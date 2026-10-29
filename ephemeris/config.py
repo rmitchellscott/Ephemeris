@@ -10,4 +10,7 @@ def load_config(path: str = "config.yaml") -> dict:
         config = yaml.safe_load(f)
     for cal in config.get("calendars", []):
         cal["color"] = css_color_to_hex(cal.get("color", "#CCCCCC"))
+        for optional_key in ("fill", "text"):
+            if cal.get(optional_key):
+                cal[optional_key] = css_color_to_hex(cal[optional_key])
     return config

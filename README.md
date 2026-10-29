@@ -63,8 +63,14 @@ calendars:
   - name: US Holidays
     source: https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/holidays.ics
     color: gray4
+    fill: gray6
+    text: white
 ```
+`color` sets the bar on the left edge of each event. The optional `fill` and `text` keys set the event background color and the event text color for that calendar. A calendar without `fill` uses `DOC_EVENT_FILL_COLOR`, and a calendar without `text` uses `DOC_EVENT_TEXT_COLOR`.
+
 Supported values for colors are CSS names, hex colors, as well as a series of grays (gray1 through gray14) that correspond to each step of 4-bit grayscale.
+
+Choose a `text` color that contrasts with the `fill` color. With `DOC_MONOCHROME` enabled, every pixel becomes black or white, so similar grays can merge.
 
 ### Docker Compose
 
@@ -254,6 +260,7 @@ DOC_ANTIALIAS=false
 | DOC_MINICAL_POSITION_OFFSET | 0                        | 5                       | Offset adjustment for mini-calendar positioning in points (1pt = 1/72in).            |
 | DOC_EVENT_FILL_COLOR        | gray14                   | black, gray0, #000000   | Color for the background of events. CSS names, Ephemeris gray names, and hex supported. |
 | DOC_EVENT_BORDER_COLOR      | gray(20%)                | black, gray0, #000000   | Color for the outline of events. CSS names, Ephemeris gray names, and hex supported. |
+| DOC_EVENT_TEXT_COLOR        | black                    | black, gray0, #000000   | Color for the text of events. CSS names, Ephemeris gray names, and hex supported.   |
 | DOC_SHOW_TIME               | true                     | true, false             | Show event time labels.                                                              |
 | DOC_SHOW_LOCATION           | false                    | true, false             | Show event location labels.                                                          |
 | DOC_FIRST_LINE              | time                     | time, location          | Which label to show on the first line next to the title (the other appears on line 2 if there's room). |

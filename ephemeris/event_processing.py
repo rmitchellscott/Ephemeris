@@ -151,6 +151,8 @@ def build_override_map(raw_events: list[tuple]) -> dict:
 def expand_event_for_day(
     comp,
     color: str,
+    fill: str | None,
+    text: str | None,
     tz_factory,
     target_date: date,
     tz_local,
@@ -238,7 +240,7 @@ def expand_event_for_day(
                 # Convert to local‐midnight
                 st = occ.astimezone(tz_local).replace(hour=0, minute=0, second=0, microsecond=0)
                 en = st + timedelta(days=1)
-                meta = {'uid': uid, 'calendar_color': color, 'all_day': True, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
+                meta = {'uid': uid, 'calendar_color': color, 'calendar_fill': fill, 'calendar_text': text, 'all_day': True, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
                 instances.append((st, en, str(comp.get('SUMMARY','')), meta))
             return instances
 
@@ -246,7 +248,7 @@ def expand_event_for_day(
         if start_raw <= target_date < dtend_date:
             st = sod
             en = sod_next
-            meta = {'uid': uid, 'calendar_color': color, 'all_day': True, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
+            meta = {'uid': uid, 'calendar_color': color, 'calendar_fill': fill, 'calendar_text': text, 'all_day': True, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
             return [(st, en, str(comp.get('SUMMARY','')), meta)]
         return []
 
@@ -303,7 +305,7 @@ def expand_event_for_day(
                 continue
             st = occ.astimezone(tz_local)
             en = (occ + (end0 - start)).astimezone(tz_local)
-            meta = {'uid': uid, 'calendar_color': color, 'all_day': False, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
+            meta = {'uid': uid, 'calendar_color': color, 'calendar_fill': fill, 'calendar_text': text, 'all_day': False, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
             instances.append((st, en, str(comp.get('SUMMARY','')), meta))
 
     else:
@@ -323,19 +325,19 @@ def expand_event_for_day(
                     # First day: show actual start time to end of day
                     event_start = start
                     event_end = end if end.date() == target_date else sod_next
-                    meta = {'uid': uid, 'calendar_color': color, 'all_day': False, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
+                    meta = {'uid': uid, 'calendar_color': color, 'calendar_fill': fill, 'calendar_text': text, 'all_day': False, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
                     instances.append((event_start, event_end, str(comp.get('SUMMARY','')), meta))
                 elif is_last_day:
                     # Last day: show start of day to actual end time
                     event_start = sod
                     event_end = end
-                    meta = {'uid': uid, 'calendar_color': color, 'all_day': False, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
+                    meta = {'uid': uid, 'calendar_color': color, 'calendar_fill': fill, 'calendar_text': text, 'all_day': False, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
                     instances.append((event_start, event_end, str(comp.get('SUMMARY','')), meta))
                 elif is_middle_day:
                     # Middle day: convert to all-day event
                     event_start = sod
                     event_end = sod_next
-                    meta = {'uid': uid, 'calendar_color': color, 'all_day': True, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
+                    meta = {'uid': uid, 'calendar_color': color, 'calendar_fill': fill, 'calendar_text': text, 'all_day': True, 'location': str(comp.get('LOCATION', '')), 'partstat': partstat}
                     instances.append((event_start, event_end, str(comp.get('SUMMARY','')), meta))
 
     grid_start = sod.replace(hour=settings.START_HOUR)
@@ -410,15 +412,17 @@ def filter_events_for_day(events: list[tuple], target_date: date) -> list[tuple]
 def compute_events_hash(raw_events: list[tuple]) -> str:
     import copy, hashlib
     items = []
-    for comp, color, tzf, name in raw_events:
+    for comp, color, fill, text, tzf, name in raw_events:
         comp2 = copy.deepcopy(comp)
         for prop in ('DTSTAMP','CREATED','LAST-MODIFIED','SEQUENCE'):
             comp2.pop(prop, None)
         data = comp2.to_ical()
-        items.append((name, data))
-    items.sort(key=lambda x: (x[0], hashlib.sha256(x[1]).hexdigest()))
+        calendar_style = f"{color}|{fill}|{text}"
+        items.append((name, calendar_style, data))
+    items.sort(key=lambda x: (x[0], x[1], hashlib.sha256(x[2]).hexdigest()))
     h = hashlib.sha256()
-    for name, data in items:
+    for name, calendar_style, data in items:
         h.update(name.encode())
+        h.update(calendar_style.encode())
         h.update(data)
     return h.hexdigest()

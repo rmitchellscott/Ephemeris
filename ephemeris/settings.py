@@ -101,6 +101,7 @@ MONOCHROME      = os.getenv("DOC_MONOCHROME", "false").lower() in ("1", "true", 
 ANTIALIAS       = os.getenv("DOC_ANTIALIAS", "true").lower() in ("1", "true", "yes")
 EVENT_FILL      = os.getenv("DOC_EVENT_FILL_COLOR", "gray14")
 EVENT_STROKE    = os.getenv("DOC_EVENT_BORDER_COLOR", "gray(20%)")
+EVENT_TEXT      = os.getenv("DOC_EVENT_TEXT_COLOR", "black")
 GRIDLINE_COLOR  = os.getenv("DOC_GRID_LINE_COLOR", "gray(20%)")
 FOOTER_COLOR    = os.getenv("DOC_FOOTER_COLOR", "gray(60%)")
 

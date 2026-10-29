@@ -404,6 +404,7 @@ def render_schedule_pdf(
     grid_color: str     = settings.GRIDLINE_COLOR,
     event_fill: str     = settings.EVENT_FILL,
     event_stroke: str   = settings.EVENT_STROKE,
+    event_text: str     = settings.EVENT_TEXT,
     footer_color: str   = settings.FOOTER_COLOR,
     all_day_in_grid: bool = False,
     valid_dates: list[datetime.date] = None,
@@ -695,7 +696,7 @@ def render_schedule_pdf(
                 fill=1,
             )
 
-            c.setFillColor(css_color_to_hex(event_fill))
+            c.setFillColor(css_color_to_hex(meta.get("calendar_fill") or event_fill))
             draw_rect_with_optional_round(
                 c,
                 box_x + color_bar_width,
@@ -812,7 +813,7 @@ def render_schedule_pdf(
 
             # Draw title
             c.setFont("Montserrat-Regular", title_font_size)
-            c.setFillGray(0)
+            c.setFillColor(css_color_to_hex(meta.get("calendar_text") or event_text))
             y_text = y_start - title_y_offset
             c.drawString(box_x + 2 + text_padding, y_text, display_title)
 
@@ -1010,7 +1011,7 @@ def render_schedule_pdf(
                 if draw_shapes:
                     c.setFillColor(HexColor(meta.get("calendar_color", "#FFFFFF")))
                     c.roundRect(x, y, w, h, 4, stroke=0, fill=1)
-                    c.setFillColor(css_color_to_hex(event_fill))
+                    c.setFillColor(css_color_to_hex(meta.get("calendar_fill") or event_fill))
                     c.setStrokeColor(css_color_to_hex(event_stroke))
                     c.setLineWidth(0.33)
                     c.roundRect(x + bar_w, y, w - bar_w, h, 4, stroke=1, fill=1)
@@ -1075,7 +1076,7 @@ def render_schedule_pdf(
 
                 if draw_text:
                     text_y = y + h - title_baseline
-                    c.setFillGray(0)
+                    c.setFillColor(css_color_to_hex(meta.get("calendar_text") or event_text))
                     c.drawString(x + bar_w + 2, text_y, txt)
 
                     if right_label:
@@ -1112,7 +1113,7 @@ def render_schedule_pdf(
             if draw_shapes:
                 c.setFillColor(HexColor(meta.get("calendar_color", "#FFFFFF")))
                 c.roundRect(x, y - h, w, h, 4, stroke=0, fill=1)
-                c.setFillColor(css_color_to_hex(event_fill))
+                c.setFillColor(css_color_to_hex(meta.get("calendar_fill") or event_fill))
                 c.setStrokeColor(css_color_to_hex(event_stroke))
                 c.setLineWidth(0.33)
                 c.roundRect(x + bar_w, y - h, w - bar_w, h, 4, stroke=1, fill=1)
@@ -1158,7 +1159,7 @@ def render_schedule_pdf(
 
             if draw_text:
                 y_top = y
-                c.setFillColor(black)
+                c.setFillColor(css_color_to_hex(meta.get("calendar_text") or event_text))
                 text_y = y_top - title_offset
                 c.setFont("Montserrat-Regular", fs_title)
                 c.drawString(x + 4, text_y, display_title)

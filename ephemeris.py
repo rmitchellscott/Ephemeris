@@ -81,7 +81,7 @@ async def main():
     from ephemeris.event_processing import build_override_map
     override_map = build_override_map(raw_events)
 
-    counts = Counter(cal_name for _, _, _, cal_name in raw_events)
+    counts = Counter(cal_name for *_, cal_name in raw_events)
     logger.debug("Event count by calendar:")
     for cal_name, cnt in counts.items():
         logger.debug("   • {}: {} events", cal_name, cnt)
@@ -100,8 +100,8 @@ async def main():
         # expand & dedupe
         instances = []
         seen = set()
-        for comp, color, tzf, name in raw_events:
-            for st, en, title, meta_info in expand_event_for_day(comp, color, tzf, d, tz_local, override_map):
+        for comp, color, fill, text, tzf, name in raw_events:
+            for st, en, title, meta_info in expand_event_for_day(comp, color, fill, text, tzf, d, tz_local, override_map):
                 uid = meta_info.get("uid")
                 if uid in seen:
                     logger.opt(colors=True).debug("<yellow>Skipping duplicate: {}, {}. (UID: {}).</yellow>", title, st.isoformat(), uid)

@@ -63,17 +63,17 @@ def build_tz_factory(cal: iCal) -> dateutil_tz.tzical | None:
             return None
 
 
-def extract_raw_events(cal: iCal, color: str, name: str) -> list[tuple]:
+def extract_raw_events(cal: iCal, color: str, fill: str | None, text: str | None, name: str) -> list[tuple]:
     """
     Walk VEVENTs, preserving timezone factory and metadata.
-    Returns list of tuples: (component, color, tz_factory, name).
+    Returns list of tuples: (component, color, fill, text, tz_factory, name).
     """
     tz_factory = build_tz_factory(cal)
     events = []
     for comp in cal.walk():
         if comp.name != "VEVENT":
             continue
-        events.append((comp, color, tz_factory, name))
+        events.append((comp, color, fill, text, tz_factory, name))
     return events
 
 def _dtstart_value(comp) -> datetime:
@@ -116,6 +116,8 @@ async def load_raw_events(sources: list[dict]) -> list[tuple]:
     for entry in local_sources:
         name = entry.get("name")
         color = entry.get("color", "black")
+        fill = entry.get("fill")
+        text = entry.get("text")
         source = entry.get("source")
         if os.path.isdir(source):
             logger.debug("Source {} is a directory; scanning for .ics files...", source)
@@ -126,12 +128,12 @@ async def load_raw_events(sources: list[dict]) -> list[tuple]:
                 logger.debug("  Found ICS file: {}", file_path)
                 raw = download_calendar(file_path)
                 cal = parse_calendar(raw)
-                all_events.extend(extract_raw_events(cal, color, name))
+                all_events.extend(extract_raw_events(cal, color, fill, text, name))
             continue
         logger.debug("Fetching local calendar {} from {}...", name, source)
         raw = download_calendar(source)
         cal = parse_calendar(raw)
-        all_events.extend(extract_raw_events(cal, color, name))
+        all_events.extend(extract_raw_events(cal, color, fill, text, name))
     
     # Process HTTP sources in parallel
     if http_sources:
@@ -140,9 +142,11 @@ async def load_raw_events(sources: list[dict]) -> list[tuple]:
             for entry in http_sources:
                 name = entry.get("name")
                 color = entry.get("color", "black")
+                fill = entry.get("fill")
+                text = entry.get("text")
                 source = entry.get("source")
                 logger.debug("Queuing HTTP calendar {} from {}...", name, source)
-                task = _fetch_and_process_http_calendar(session, source, color, name)
+                task = _fetch_and_process_http_calendar(session, source, color, fill, text, name)
                 tasks.append(task)
             
             # Wait for all HTTP downloads to complete
@@ -162,10 +166,10 @@ async def load_raw_events(sources: list[dict]) -> list[tuple]:
     )
 
 
-async def _fetch_and_process_http_calendar(session: aiohttp.ClientSession, source: str, color: str, name: str) -> list[tuple]:
+async def _fetch_and_process_http_calendar(session: aiohttp.ClientSession, source: str, color: str, fill: str | None, text: str | None, name: str) -> list[tuple]:
     """
     Helper function to fetch and process a single HTTP calendar.
     """
     raw = await download_calendar_async(session, source)
     cal = parse_calendar(raw)
-    return extract_raw_events(cal, color, name)
+    return extract_raw_events(cal, color, fill, text, name)
