@@ -1,5 +1,5 @@
-aiohttp==3.14.3
-CairoSVG==2.9.0
+aiohttp==3.14.4
+CairoSVG==2.9.1
 icalendar==6.3.2
 loguru==0.7.3
 pytz==2025.2
