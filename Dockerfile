@@ -3,7 +3,8 @@ ARG RMAPI_VERSION=0.0.35
 
 FROM python:3.14-alpine AS ephemeris
 
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
       freetype libjpeg-turbo libpng poppler-utils
 
 WORKDIR /app
