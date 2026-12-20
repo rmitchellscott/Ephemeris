@@ -1,5 +1,5 @@
 
-ARG RMAPI_VERSION=0.0.34
+ARG RMAPI_VERSION=0.0.35
 
 FROM python:3.14-alpine AS ephemeris
 
