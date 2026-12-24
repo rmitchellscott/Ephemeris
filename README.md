@@ -197,7 +197,7 @@ DOC_PAGE_DPI=125
 DOC_MONOCHROME=true
 DOC_ANTIALIAS=false
 ```
-<sub>*Information seems hard to find for the Kindle Scribe. If any of these values need correction, please open a GitHub Issue.</sub>\
+<sub>*Information seems hard to find for the Kindle Scribe. If any of these values need correction, please report it at [support.scottlabs.io/p/ephemeris](https://support.scottlabs.io/p/ephemeris).</sub>\
 <sub>**Have a look at my [trmnl-png-processor](https://github.com/rmitchellscott/trmnl-png-processor) project.</sub>
 
 ## Customization & Supported Environment Variables
@@ -270,6 +270,10 @@ DOC_ANTIALIAS=false
 | DOC_MARGIN_BOTTOM           | 6                        | 12                      | Bottom page margin in points (1pt = 1/72in).                                         |
 | DOC_GRID_BOTTOM_PADDING     | 9                        | 12                      | Buffer between the bottom of the grid and the bottom margin in points (1pt = 1/72in). Useful for having a footer. |
 | DOC_SEPARATE_TEXT           | false                    | true, false         | When true, Ephemeris creates text-only and background-only PNG files. |
+
+## Support
+
+For bug reports, feature requests, and questions, go to [support.scottlabs.io/p/ephemeris](https://support.scottlabs.io/p/ephemeris).
 
 ## License
 Copyright (C) 2025 Mitchell Scott
